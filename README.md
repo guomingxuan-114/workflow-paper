@@ -101,6 +101,8 @@ UI 方案是完整的展示层协议：支持主题变量、全局 CSS、本地 
 
 UI 方案中的通用节点圆角不会覆盖判断椭圆、开始/结束胶囊和备注的语义外形；节点边框和连线命中区也不会被换肤 CSS 缩小。目标节点矩形层覆盖箭头末端时，箭头附近约 14px 会优先选中关系。欢迎页方案下拉框的键盘焦点边框跟随当前主题文字色，可用可选变量 `--focus-ring` 定制。
 
+完整整页方案示例：[FLOW ARCHIVE UI 方案](output/arknights-terminal.ui-scheme.json)、[独立 CSS](output/arknights-terminal.css) 和 [设计说明](output/arknights-terminal.design.md)。该方案使用本地原创 SVG 图标、品牌资产和独立欢迎页内容，不使用远程素材或脚本。
+
 ## 示例与导入
 
 - 内置示例：欢迎页“导入示例”，或编辑器的“导入”对话框。
@@ -173,6 +175,7 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm test:e2e
+pnpm test:desktop
 ```
 
 最近一次验证结果保存在 [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)。

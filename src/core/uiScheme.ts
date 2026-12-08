@@ -229,8 +229,8 @@ function validateAssets(
     issues.push("assets 必须是数组");
     return { assets, assetIds };
   }
-  if (input.length > 32) {
-    issues.push("assets 最多包含 32 个资源");
+  if (input.length > 64) {
+    issues.push("assets 最多包含 64 个资源");
   }
   let totalBytes = 0;
   for (const [index, raw] of input.entries()) {

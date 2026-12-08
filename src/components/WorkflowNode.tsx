@@ -165,12 +165,23 @@ export function WorkflowNodeView({
       >
         {node.type === "decision" ? (
           <>
-            <div className="node-decision-markers">{markers}</div>
+            <div className="node-decision-head">
+              <span className="node-kind node-kind--decision">
+                <Icon size={13} strokeWidth={1.8} />
+                判断
+              </span>
+              <div className="node-decision-markers">{markers}</div>
+            </div>
             <h3 className="node-title node-title--decision">{node.title}</h3>
           </>
         ) : node.type === "fork" ? (
           <>
-            <div className="node-fork-markers">{markers}</div>
+            <div className="node-fork-markers">
+              <span className="node-kind node-kind--fork">
+                <Icon size={10} strokeWidth={1.8} />
+              </span>
+              {markers}
+            </div>
             <div
               className={`node-fork-content ${
                 node.title ? "has-title" : "is-count-only"

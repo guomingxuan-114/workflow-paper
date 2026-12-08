@@ -11,6 +11,7 @@ if (process.env.WORKFLOW_DESKTOP_TEST_USER_DATA) {
 
 let mainWindow = null;
 let rendererDirty = false;
+let closePromptOpen = false;
 let currentDocumentPath = null;
 let printWindow = null;
 
@@ -108,6 +109,29 @@ function createMainWindow() {
   });
 
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  mainWindow.on("close", (event) => {
+    if (!rendererDirty) return;
+    event.preventDefault();
+    if (closePromptOpen) return;
+    closePromptOpen = true;
+    void dialog.showMessageBox(mainWindow, {
+      type: "warning",
+      title: "退出流程稿纸",
+      message: "当前工作流还有未保存修改。",
+      detail: "可以先取消并保存；也可以放弃本轮修改并退出。",
+      buttons: ["取消", "放弃修改并退出"],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    }).then((result) => {
+      closePromptOpen = false;
+      if (result.response === 1 && mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.destroy();
+      }
+    }).catch(() => {
+      closePromptOpen = false;
+    });
+  });
   void mainWindow.loadFile(path.join(appRoot(), "dist", "index.html"));
 }
 

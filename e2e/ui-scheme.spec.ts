@@ -57,6 +57,11 @@ test("welcome imports, switches and persists a UI scheme", async ({ page }) => {
   ).toContain("data:image/svg+xml");
   expect(
     await page
+      .locator(".start-card--primary .lucide-file-plus2")
+      .evaluate((element) => getComputedStyle(element).maskImage),
+  ).toContain("data:image/svg+xml");
+  expect(
+    await page
       .locator(".brand-mark--asset")
       .evaluate((element) => getComputedStyle(element).backgroundImage),
   ).toContain("data:image/svg+xml");

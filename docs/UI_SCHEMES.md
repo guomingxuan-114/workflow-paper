@@ -77,16 +77,16 @@
 
 | 位置 | 常用键 |
 | --- | --- |
-| 欢迎页 | `palette`、`upload`、`folder-open`、`file-plus-2`、`import`、`sparkles`、`arrow-up-right` |
+| 欢迎页 | `palette`、`upload`、`folder-open`、`file-plus2`、`import`、`sparkles`、`arrow-up-right` |
 | 顶栏 | `menu`、`layout-dashboard`、`list-tree`、`sun`、`moon`、`save`、`file-down`、`circle-help` |
-| 工具栏与侧栏 | `search`、`maximize`、`star`、`undo-2`、`redo-2`、`panel-left-close`、`panel-left-open` |
+| 工具栏与侧栏 | `search`、`maximize`、`star`、`undo2`、`redo2`、`panel-left-close`、`panel-left-open` |
 | 节点与分组 | `flag`、`git-branch`、`git-fork`、`layers`、`folder`、`notebook-pen` |
 
-值必须是 `assets` 中的资源 ID。单色图标通过 CSS mask 跟随当前文字颜色；需要保留多色效果时，可把图片用作 `brand.markAssetId` 或通过 CSS 背景使用。
+键名是当前 Lucide 版本实际生成的 `.lucide-*` 类名后缀，例如 `FilePlus2` 对应 `file-plus2`，`Undo2` 对应 `undo2`，`CheckCircle2` 对应 `circle-check`。应在浏览器开发者工具中确认实际类名。值必须是 `assets` 中的资源 ID。单色图标通过 CSS mask 跟随当前文字颜色；需要保留多色效果时，可把图片用作 `brand.markAssetId` 或通过 CSS 背景使用。
 
 ## 本地资源
 
-`assets` 最多 32 项：
+`assets` 最多 64 项：
 
 - `kind: "svg"`：允许常见 SVG 图形元素和几何属性；拒绝脚本、外链、`href`、`style`、`foreignObject` 和事件属性。
 - `kind: "image"`：支持 PNG、JPEG、WebP、GIF 的 base64 数据。

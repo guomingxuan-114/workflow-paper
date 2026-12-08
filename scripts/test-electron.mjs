@@ -1,4 +1,4 @@
-import { _electron as electron } from "@playwright/test";
+import { _electron as electron, expect } from "@playwright/test";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -86,6 +86,7 @@ try {
   if (saved[0] !== 0x50 || saved[1] !== 0x4b) {
     throw new Error("Electron save did not produce a ZIP-based .wflow file");
   }
+  const appTitle = await page.title();
   await page.waitForTimeout(500);
 
   const bounds = await electronApp.evaluate(({ BrowserWindow }) => {
@@ -96,10 +97,44 @@ try {
     throw new Error("Main application window was not created correctly");
   }
 
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("dialog", { name: "编辑节点内容" })).toBeVisible();
+  await page.getByRole("dialog", { name: "编辑节点内容" })
+    .getByRole("button", { name: "取消" })
+    .click();
+  await page.waitForTimeout(250);
+
+  console.log("Stage: dirty close prompt");
+  const closePromptCancel = await electronApp.evaluate(
+    async ({ BrowserWindow, dialog }) => {
+      const window = BrowserWindow.getAllWindows()[0];
+      globalThis.__closePromptCount = 0;
+      dialog.showMessageBox = async () => {
+        globalThis.__closePromptCount += 1;
+        return { response: 0, checkboxChecked: false };
+      };
+      window.close();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return {
+        destroyed: window.isDestroyed(),
+        promptCount: globalThis.__closePromptCount,
+      };
+    },
+  );
+  if (closePromptCancel.destroyed || closePromptCancel.promptCount !== 1) {
+    throw new Error(
+      `Dirty close cancel failed: ${JSON.stringify(closePromptCancel)}`,
+    );
+  }
+  await page.keyboard.press("Control+s");
+  await page.waitForTimeout(500);
+
   console.log(
     JSON.stringify({
       desktopWindow: true,
-      title: await page.title(),
+      closePromptCancel,
+      title: appTitle,
       savedBytes: saved.length,
       bounds,
     }),

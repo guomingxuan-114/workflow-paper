@@ -73,6 +73,7 @@ import type {
   WorkflowTheme,
 } from "../core/types";
 import { localHost } from "../host/localHost";
+import { getDesktopBridge } from "../host/desktopBridge";
 import { createPrintHtml } from "../pdf/printDocument";
 import {
   clearRecoveryDraft,
@@ -870,6 +871,10 @@ export function App() {
     };
     window.addEventListener("beforeunload", beforeUnload);
     return () => window.removeEventListener("beforeunload", beforeUnload);
+  }, [dirty, hasWorkspace]);
+
+  useEffect(() => {
+    getDesktopBridge()?.setDirty(dirty && hasWorkspace);
   }, [dirty, hasWorkspace]);
 
   useEffect(() => {

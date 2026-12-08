@@ -11,7 +11,8 @@
 | TypeScript | `pnpm typecheck` | 通过，0 个类型错误 |
 | 单元/集成测试 | `pnpm test` | 通过，9 个测试文件、55 个测试 |
 | 生产构建 | `pnpm build` | 通过 |
-| Playwright 端到端 | `pnpm test:e2e` | 通过，13 个 Edge 场景 |
+| Playwright 端到端 | `pnpm test:e2e` | 通过，14 个 Edge 场景 |
+| Electron 桌面回归 | `pnpm test:desktop` | 通过，脏文档关闭确认正常显示 |
 
 生产构建主要产物：
 
@@ -59,6 +60,9 @@ dist/assets/index-*.js              352.84 kB
 - 欢迎页可导入并持久化 `workflow-ui-scheme` v1，非法协议和外部 CSS 资源会被拒绝。
 - UI 方案可携带本地 SVG/图片资源，通过 `icons` 替换全局 Lucide 图标，通过 `brand` 替换品牌标记，通过 `welcome` 改写欢迎页全部主要文案。
 - 自定义 SVG 会经过标签和属性白名单校验；图片使用本地 base64，资源通过 `--ui-asset-*` 变量供布局 CSS 使用。
+- `FLOW ARCHIVE` 完整方案使用 34 个原创本地 SVG、53 个图标映射和独立品牌/欢迎页内容，覆盖欢迎页、顶栏、命令栏、侧栏、节点、详情栏、模板与弹窗。
+- 重新导入同一 UI ID 会替换原条目；切回“安静稿纸”会清理资产变量、icon mask、style 节点、品牌与欢迎内容。
+- Electron 主窗口在存在未保存修改时会显示“取消 / 放弃修改并退出”确认，不再出现右上角关闭按钮无响应。
 - UI 方案切换后，下拉框焦点边框跟随主题文字色或 `--focus-ring`。
 - 通用换肤圆角不会覆盖判断椭圆、开始/结束胶囊和备注外形。
 - 点击关系箭头末端时，目标节点矩形层不会吞掉点击，关系会优先被选中。
@@ -76,6 +80,7 @@ dist/assets/index-*.js              352.84 kB
 8. 0.2.3 独立线条：普通节点多条出边保持独立，线段拖拽断点为分叉点，旧圆形计数按钮消失。
 9. UI 方案：导入、切换、刷新保留、非法文件提示、390px 窄窗口、判断椭圆几何、连线末端命中和无里程碑新建入口。
 10. 完整 UI 方案：自定义欢迎标题、说明、按钮文案、入口卡片、页脚、品牌 SVG、图标映射和资源 CSS。
+11. FLOW ARCHIVE：整页原创 SVG 图标体系、欢迎页品牌、编辑器各区域图标、模板/弹窗图标、390px 窄屏、同 ID 重导入、默认 UI 清理、节点形状和箭头末端点击。
 
 真实浏览器验证同时覆盖：
 
@@ -131,6 +136,9 @@ dist/assets/index-*.js              352.84 kB
 - [分叉点 PDF](../output/screenshots/29-fork-pdf.png)
 - [普通节点多出边保持独立](../output/screenshots/30-independent-branches.png)
 - [完整自定义 UI 方案欢迎页](../output/screenshots/31-custom-ui-scheme-welcome.png)
+- [FLOW ARCHIVE 欢迎页](../output/screenshots/32-flow-archive-welcome.png)
+- [FLOW ARCHIVE 390px 窄屏](../output/screenshots/33-flow-archive-390.png)
+- [FLOW ARCHIVE 编辑器](../output/screenshots/34-flow-archive-editor.png)
 
 ## 清理
 
