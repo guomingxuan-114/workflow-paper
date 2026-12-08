@@ -9,7 +9,7 @@
 | 检查 | 命令 | 结果 |
 | --- | --- | --- |
 | TypeScript | `pnpm typecheck` | 通过，0 个类型错误 |
-| 单元/集成测试 | `pnpm test` | 通过，9 个测试文件、52 个测试 |
+| 单元/集成测试 | `pnpm test` | 通过，9 个测试文件、55 个测试 |
 | 生产构建 | `pnpm build` | 通过 |
 | Playwright 端到端 | `pnpm test:e2e` | 通过，13 个 Edge 场景 |
 
@@ -57,6 +57,8 @@ dist/assets/index-*.js              352.84 kB
 - 从线段拖出的起点节点默认类型为 `fork`，落点新节点仍为普通节点。
 - 普通节点多条出边不会自动生成分叉点或共享主干。
 - 欢迎页可导入并持久化 `workflow-ui-scheme` v1，非法协议和外部 CSS 资源会被拒绝。
+- UI 方案可携带本地 SVG/图片资源，通过 `icons` 替换全局 Lucide 图标，通过 `brand` 替换品牌标记，通过 `welcome` 改写欢迎页全部主要文案。
+- 自定义 SVG 会经过标签和属性白名单校验；图片使用本地 base64，资源通过 `--ui-asset-*` 变量供布局 CSS 使用。
 - UI 方案切换后，下拉框焦点边框跟随主题文字色或 `--focus-ring`。
 - 通用换肤圆角不会覆盖判断椭圆、开始/结束胶囊和备注外形。
 - 点击关系箭头末端时，目标节点矩形层不会吞掉点击，关系会优先被选中。
@@ -73,6 +75,7 @@ dist/assets/index-*.js              352.84 kB
 7. 0.2.3 分叉点对象：右键创建、空标题出边计数、紧凑跑道形、标题与计数并列、类型切换、删除撤销和 PDF 渲染。
 8. 0.2.3 独立线条：普通节点多条出边保持独立，线段拖拽断点为分叉点，旧圆形计数按钮消失。
 9. UI 方案：导入、切换、刷新保留、非法文件提示、390px 窄窗口、判断椭圆几何、连线末端命中和无里程碑新建入口。
+10. 完整 UI 方案：自定义欢迎标题、说明、按钮文案、入口卡片、页脚、品牌 SVG、图标映射和资源 CSS。
 
 真实浏览器验证同时覆盖：
 
@@ -127,6 +130,7 @@ dist/assets/index-*.js              352.84 kB
 - [空标题分叉点与跑道形](../output/screenshots/28-fork-point.png)
 - [分叉点 PDF](../output/screenshots/29-fork-pdf.png)
 - [普通节点多出边保持独立](../output/screenshots/30-independent-branches.png)
+- [完整自定义 UI 方案欢迎页](../output/screenshots/31-custom-ui-scheme-welcome.png)
 
 ## 清理
 

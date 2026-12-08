@@ -27,13 +27,42 @@ test("welcome imports, switches and persists a UI scheme", async ({ page }) => {
       document.documentElement.style.getPropertyValue("--paper"),
     ),
   ).toBe("#f3f6f8");
+  expect(
+    await page.evaluate(() =>
+      document.documentElement.style.getPropertyValue(
+        "--ui-asset-workbuddy-mark",
+      ),
+    ),
+  ).toContain("data:image/svg+xml");
   await select.focus();
   expect(
     await page
       .locator(".welcome-scheme-select")
       .evaluate((element) => getComputedStyle(element).borderTopColor),
   ).toBe("rgb(40, 127, 132)");
-  await expect(page.getByText("WorkBuddy 绘制的演示界面（仅示例，可整体替换）")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /把复杂流程/ }),
+  ).toBeVisible();
+  await expect(page.getByText("WorkBuddy 工坊", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /开始创作/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("WorkBuddy UI Scheme v1", { exact: true }),
+  ).toBeVisible();
+  expect(
+    await page
+      .locator(".welcome-scheme-select .lucide-palette")
+      .evaluate((element) => getComputedStyle(element).maskImage),
+  ).toContain("data:image/svg+xml");
+  expect(
+    await page
+      .locator(".brand-mark--asset")
+      .evaluate((element) => getComputedStyle(element).backgroundImage),
+  ).toContain("data:image/svg+xml");
+  await page.screenshot({
+    path: path.resolve("output/screenshots/31-custom-ui-scheme-welcome.png"),
+  });
 
   await page.reload();
   await expect(page.getByLabel("界面方案")).toHaveValue("workbuddy-demo");
@@ -67,7 +96,7 @@ test("welcome imports, switches and persists a UI scheme", async ({ page }) => {
   await errorDialog.getByRole("button", { name: "关闭" }).click();
 
   await page.setViewportSize({ width: 390, height: 840 });
-  await expect(page.getByRole("button", { name: "导入 UI" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "导入设计" })).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );

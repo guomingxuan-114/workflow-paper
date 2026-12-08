@@ -55,8 +55,8 @@ export function saveActiveUiSchemeId(id: string): void {
 }
 
 export async function readUiSchemeFile(file: File): Promise<UiSchemeV1> {
-  if (file.size > 200_000) {
-    throw new UiSchemeValidationError("UI 方案文件不能超过 200 KB");
+  if (file.size > 1_500_000) {
+    throw new UiSchemeValidationError("UI 方案文件不能超过 1.5 MB");
   }
   let raw: unknown;
   try {

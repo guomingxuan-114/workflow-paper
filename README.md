@@ -97,7 +97,7 @@ pnpm start
 - JSON Schema：[examples/ui-scheme.v1.schema.json](examples/ui-scheme.v1.schema.json)
 - 可导入示例：[examples/ui-scheme.example.json](examples/ui-scheme.example.json)
 
-UI 方案只包含展示层 CSS 变量和可选 CSS，保存在浏览器 `localStorage`，不会写入 `.wflow`，也不会改变节点、关系、分组或文档 schema。内置的“安静稿纸”和“构成主义 · 蓝红黄”继续作为默认选择。
+UI 方案是完整的展示层协议：支持主题变量、全局 CSS、本地 SVG/图片资源、Lucide 图标替换、品牌标识与欢迎页内容/布局。方案保存在浏览器 `localStorage`，不会写入 `.wflow`，也不会改变节点、关系、分组或文档 schema。内置的“安静稿纸”和“构成主义 · 蓝红黄”继续作为默认选择。
 
 UI 方案中的通用节点圆角不会覆盖判断椭圆、开始/结束胶囊和备注的语义外形；节点边框和连线命中区也不会被换肤 CSS 缩小。目标节点矩形层覆盖箭头末端时，箭头附近约 14px 会优先选中关系。欢迎页方案下拉框的键盘焦点边框跟随当前主题文字色，可用可选变量 `--focus-ring` 定制。
 

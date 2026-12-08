@@ -1070,7 +1070,24 @@ export function App() {
             <Menu size={18} />
           </button>
           <div className="brand brand--compact">
-            <span className="brand-mark">流</span>
+            <span
+              className={`brand-mark ${
+                activeUiScheme?.brand?.markAssetId
+                  ? "brand-mark--asset"
+                  : ""
+              }`}
+              style={
+                activeUiScheme?.brand?.markAssetId
+                  ? ({
+                      "--brand-mark-image": `var(--ui-asset-${activeUiScheme.brand.markAssetId})`,
+                    } as React.CSSProperties)
+                  : undefined
+              }
+            >
+              {activeUiScheme?.brand?.markAssetId
+                ? ""
+                : activeUiScheme?.brand?.markText ?? "流"}
+            </span>
           </div>
           <div className="document-identity">
             <button

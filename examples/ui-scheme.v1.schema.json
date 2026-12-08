@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://local-workflow.example/schemas/ui-scheme.v1.schema.json",
   "title": "Workflow UI Scheme v1",
-  "description": "流程稿纸欢迎页导入的纯展示层 UI 方案。方案只改变界面样式，不写入 .wflow 文档，也不改变工作流语义。",
+  "description": "流程稿纸导入的纯展示层 UI 方案。方案可改变视觉、图标、品牌标识、欢迎页内容和布局，但不写入 .wflow 文档，也不改变工作流语义。",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "schemaVersion", "id", "name", "mode", "tokens"],
@@ -44,10 +44,159 @@
       },
       "description": "写入 :root 的 CSS 自定义属性。建议覆盖纸面、表面、文字、边框、强调色、焦点边框和阴影变量。"
     },
+    "assets": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "svg"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$"
+              },
+              "kind": {
+                "const": "svg"
+              },
+              "svg": {
+                "type": "string",
+                "maxLength": 100000
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "mime", "data"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$"
+              },
+              "kind": {
+                "const": "image"
+              },
+              "mime": {
+                "enum": ["image/png", "image/jpeg", "image/webp", "image/gif"]
+              },
+              "data": {
+                "type": "string",
+                "maxLength": 600000
+              }
+            }
+          }
+        ]
+      }
+    },
+    "icons": {
+      "type": "object",
+      "maxProperties": 100,
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "description": "assets 中的资源 ID。键使用 Lucide 图标的 CSS 名称，例如 save、file-plus-2。"
+      }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "markText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "markAssetId": {
+          "type": "string"
+        }
+      }
+    },
+    "welcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eyebrow": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "使用换行符控制标题行。"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "schemeLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "importLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "openLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "actions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "new": {
+              "$ref": "#/$defs/welcomeAction"
+            },
+            "sample": {
+              "$ref": "#/$defs/welcomeAction"
+            },
+            "templates": {
+              "$ref": "#/$defs/welcomeAction"
+            }
+          }
+        },
+        "footer": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      }
+    },
     "css": {
       "type": "string",
       "maxLength": 50000,
       "description": "可选的本地 CSS。禁止 url()、@import、javascript:、expression() 和外链资源。"
+    }
+  },
+  "$defs": {
+    "welcomeAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      }
     }
   }
 }

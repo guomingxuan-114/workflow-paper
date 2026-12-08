@@ -132,7 +132,7 @@
 3. 校验成功后界面立即切换，新方案会自动出现在下拉框中并保持选中。
 4. 刷新页面后，当前浏览器会记住自定义方案；点击下拉框可切回内置方案。
 
-示例文件是 [examples/ui-scheme.example.json](../examples/ui-scheme.example.json)。导入文件最大 200 KB，只接受本地 CSS 变量与可选 CSS；禁止外链、`url()`、`@import` 和脚本表达式。UI 方案不进入 `.wflow`，不改变工作流语义，也不会触发工作流未保存状态。
+示例文件是 [examples/ui-scheme.example.json](../examples/ui-scheme.example.json)。导入文件最大 1.5 MB，可配置主题变量、CSS、本地 SVG/图片资源、图标映射、品牌标识和欢迎页内容；禁止外链、任意 HTML/JavaScript、`url()`、`@import` 和脚本表达式。UI 方案不进入 `.wflow`，不改变工作流语义，也不会触发工作流未保存状态。
 
 完整字段、建议变量和给 UI 设计会话的交付要求见 [UI_SCHEMES.md](UI_SCHEMES.md)。
 
