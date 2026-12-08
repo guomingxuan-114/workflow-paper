@@ -48,6 +48,13 @@ import { compareWorkflowVersions } from "../core/diff";
 import { updateBundle } from "../core/bundles";
 import { PALETTES } from "../core/palettes";
 import {
+  applyUiScheme,
+  BUILT_IN_UI_SCHEMES,
+  DEFAULT_UI_SCHEME_ID,
+  UiSchemeValidationError,
+  type UiSchemeV1,
+} from "../core/uiScheme";
+import {
   importSnapshot,
   validateImportSnapshot,
 } from "../core/import";
@@ -73,6 +80,13 @@ import {
   saveRecoveryDraft,
   type RecoveryDraft,
 } from "../persistence/draftStore";
+import {
+  loadActiveUiSchemeId,
+  loadCustomUiSchemes,
+  readUiSchemeFile,
+  saveActiveUiSchemeId,
+  saveCustomUiSchemes,
+} from "../host/uiSchemeStore";
 import { CanvasView } from "./CanvasView";
 import {
   BranchConditionsDialog,
@@ -163,6 +177,12 @@ export function App() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
   const [hasWorkspace, setHasWorkspace] = useState(false);
+  const [customUiSchemes, setCustomUiSchemes] = useState<UiSchemeV1[]>(
+    loadCustomUiSchemes,
+  );
+  const [activeUiSchemeId, setActiveUiSchemeId] = useState(
+    loadActiveUiSchemeId,
+  );
   const [view, setView] = useState<WorkspaceView>("canvas");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [inspectorOpen, setInspectorOpen] = useState(true);
@@ -199,6 +219,13 @@ export function App() {
   const lastAutosaveRef = useRef(0);
   const importInputRef = useRef<HTMLInputElement>(null);
   const compareInputRef = useRef<HTMLInputElement>(null);
+  const uiSchemes = useMemo(
+    () => [...BUILT_IN_UI_SCHEMES, ...customUiSchemes],
+    [customUiSchemes],
+  );
+  const activeUiScheme =
+    uiSchemes.find((scheme) => scheme.id === activeUiSchemeId) ??
+    uiSchemes[0];
 
   const dirty = useMemo(
     () => savedSnapshot !== workflowContentKey(document),
@@ -213,6 +240,47 @@ export function App() {
       3300,
     );
   }, []);
+
+  useEffect(() => {
+    if (!activeUiScheme) return;
+    return applyUiScheme(activeUiScheme);
+  }, [activeUiScheme]);
+
+  const selectUiScheme = useCallback((id: string) => {
+    if (!uiSchemes.some((scheme) => scheme.id === id)) {
+      setActiveUiSchemeId(DEFAULT_UI_SCHEME_ID);
+      saveActiveUiSchemeId(DEFAULT_UI_SCHEME_ID);
+      return;
+    }
+    setActiveUiSchemeId(id);
+    saveActiveUiSchemeId(id);
+  }, [uiSchemes]);
+
+  const importUiScheme = useCallback(async (file: File) => {
+    try {
+      const scheme = await readUiSchemeFile(file);
+      setCustomUiSchemes((current) => {
+        const next = [
+          ...current.filter((item) => item.id !== scheme.id),
+          scheme,
+        ];
+        saveCustomUiSchemes(next);
+        return next;
+      });
+      setActiveUiSchemeId(scheme.id);
+      saveActiveUiSchemeId(scheme.id);
+      toast(`已导入 UI 方案：${scheme.name}`, "success");
+    } catch (caught) {
+      const validation =
+        caught instanceof UiSchemeValidationError ? caught : null;
+      setError({
+        title: "导入 UI 方案失败",
+        message:
+          caught instanceof Error ? caught.message : "UI 方案格式不兼容",
+        issues: validation?.issues,
+      });
+    }
+  }, [toast]);
 
   const setDocument = useCallback((next: WorkflowDocument) => {
     documentRef.current = next;
@@ -924,6 +992,10 @@ export function App() {
           onOpen={() => void open()}
           theme={document.display.theme}
           palette={document.display.palette}
+          uiSchemes={uiSchemes}
+          activeUiSchemeId={activeUiScheme?.id ?? DEFAULT_UI_SCHEME_ID}
+          onSelectUiScheme={selectUiScheme}
+          onImportUiScheme={importUiScheme}
         />
         <input
           ref={importInputRef}
@@ -963,6 +1035,21 @@ export function App() {
             onClose={() => setError(null)}
           />
         ) : null}
+        <div className="toast-stack" aria-live="polite">
+          {toasts.map((item) => (
+            <div
+              className={`toast toast--${item.tone ?? "neutral"}`}
+              key={item.id}
+            >
+              {item.tone === "success" ? (
+                <Check size={15} />
+              ) : (
+                <Download size={15} />
+              )}
+              {item.text}
+            </div>
+          ))}
+        </div>
       </>
     );
   }

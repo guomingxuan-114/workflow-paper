@@ -55,7 +55,11 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid rgba(110, 129, 100, 0.55);
+  outline: 2px solid
+    var(
+      --focus-ring,
+      color-mix(in srgb, currentColor 58%, transparent)
+    );
   outline-offset: 2px;
 }
 
@@ -244,6 +248,56 @@ kbd {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 14px;
+}
+
+.welcome-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.welcome-scheme-select {
+  min-height: 34px;
+  padding: 4px 7px 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.welcome-scheme-select select {
+  width: auto;
+  min-width: 132px;
+  max-width: 230px;
+  padding: 5px 24px 5px 7px;
+  border: 0;
+  background-color: transparent;
+  font-size: 10px;
+}
+
+.welcome-scheme-select svg {
+  flex: none;
+}
+
+.welcome-scheme-select:focus-within {
+  border-color: var(--focus-ring, currentColor);
+  box-shadow: 0 0 0 2px
+    var(
+      --focus-ring,
+      color-mix(in srgb, currentColor 20%, transparent)
+    );
+}
+
+.welcome-scheme-select select:focus-visible {
+  outline: 0;
 }
 
 .welcome-hero {
@@ -862,9 +916,17 @@ kbd {
   border-color: #b89a6e;
 }
 
+.app-shell .workflow-node.workflow-node--shape-ellipse {
+  border-radius: 50% !important;
+}
+
 .workflow-node--shape-capsule {
   border-radius: 999px;
   border-width: 2px;
+}
+
+.app-shell .workflow-node.workflow-node--shape-capsule {
+  border-radius: 999px !important;
 }
 
 .workflow-node--shape-note {
@@ -873,6 +935,10 @@ kbd {
     linear-gradient(135deg, transparent 0 82%, rgba(112, 99, 63, 0.1) 82%),
     #fff9d9;
   border-color: #c6b86a;
+}
+
+.app-shell .workflow-node.workflow-node--shape-note {
+  border-radius: 4px 18px 4px 4px !important;
 }
 
 .workflow-node.is-important {
@@ -929,6 +995,7 @@ kbd {
   fill: none;
   stroke: transparent;
   stroke-width: 13;
+  vector-effect: non-scaling-stroke;
   pointer-events: stroke;
   cursor: crosshair;
 }
@@ -1498,6 +1565,7 @@ kbd {
 
 .workflow-edge-hitarea {
   pointer-events: stroke;
+  vector-effect: non-scaling-stroke;
 }
 
 .workflow-edge.is-selected {
@@ -3102,6 +3170,25 @@ kbd {
 
   .welcome {
     padding: 20px;
+  }
+
+  .welcome-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .welcome-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .welcome-scheme-select {
+    max-width: 100%;
+  }
+
+  .welcome-scheme-select select {
+    min-width: 0;
+    max-width: 52vw;
   }
 
   .welcome-header .button span {

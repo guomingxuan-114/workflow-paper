@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local-workflow.example/schemas/ui-scheme.v1.schema.json",
+  "title": "Workflow UI Scheme v1",
+  "description": "流程稿纸欢迎页导入的纯展示层 UI 方案。方案只改变界面样式，不写入 .wflow 文档，也不改变工作流语义。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schemaVersion", "id", "name", "mode", "tokens"],
+  "properties": {
+    "format": {
+      "const": "workflow-ui-scheme"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$",
+      "description": "稳定的方案 ID。不能使用内置 ID default 或 bauhaus。"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "inspiration": {
+      "type": "string",
+      "maxLength": 240,
+      "description": "界面灵感或设计来源说明。"
+    },
+    "mode": {
+      "enum": ["light", "dark"]
+    },
+    "tokens": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^--[A-Za-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "description": "写入 :root 的 CSS 自定义属性。建议覆盖纸面、表面、文字、边框、强调色、焦点边框和阴影变量。"
+    },
+    "css": {
+      "type": "string",
+      "maxLength": 50000,
+      "description": "可选的本地 CSS。禁止 url()、@import、javascript:、expression() 和外链资源。"
+    }
+  }
+}

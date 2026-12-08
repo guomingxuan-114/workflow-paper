@@ -169,6 +169,12 @@ function CanvasInner({
   const nodeDragFrameRef = useRef<number | null>(null);
   const qualityRestoreTimerRef = useRef<number | null>(null);
   const lastEdgePointerRef = useRef<{ id: string; at: number } | null>(null);
+  const endpointClickRef = useRef<{
+    id: string;
+    x: number;
+    y: number;
+    at: number;
+  } | null>(null);
   const selectedEdgeRef = useRef<string | null>(null);
   const reactFlow = useReactFlow();
   const selectionChangeRef = useRef(onSelectionChange);
@@ -689,9 +695,12 @@ function CanvasInner({
     const pointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       const target = event.target as Element;
+      const onNode = Boolean(
+        target.closest(".react-flow__node-workflow"),
+      );
       if (
         target.closest(
-          ".react-flow__node-workflow, .react-flow__controls, .workflow-group, .workflow-edge-hitarea, .bundle-trunk-hit-path, .bundle-label, .context-menu",
+          ".react-flow__controls, .workflow-group, .workflow-edge-hitarea, .bundle-trunk-hit-path, .bundle-label, .context-menu",
         )
       ) {
         return;
@@ -705,12 +714,43 @@ function CanvasInner({
         (candidate) => distanceToRoute(point, candidate) <= threshold,
       );
       if (!edge) return;
+      if (onNode) {
+        const endpointThreshold =
+          14 / Math.max(0.2, reactFlow.getViewport().zoom);
+        const endpointDistance = Math.hypot(
+          point.x - edge.targetPoint.x,
+          point.y - edge.targetPoint.y,
+        );
+        if (endpointDistance > endpointThreshold) return;
+        endpointClickRef.current = {
+          id: edge.edgeId,
+          x: event.clientX,
+          y: event.clientY,
+          at: Date.now(),
+        };
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       lastEdgePointerRef.current = { id: edge.edgeId, at: Date.now() };
       handleEdgeSelect(edge.edgeId);
     };
     const click = (event: MouseEvent) => {
+      const endpoint = endpointClickRef.current;
+      endpointClickRef.current = null;
+      if (
+        endpoint &&
+        Date.now() - endpoint.at <= 500 &&
+        Math.hypot(
+          event.clientX - endpoint.x,
+          event.clientY - endpoint.y,
+        ) <= 4
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        handleEdgeSelect(endpoint.id);
+        return;
+      }
       const pending = lastEdgePointerRef.current;
       if (!pending || Date.now() - pending.at > 500) return;
       lastEdgePointerRef.current = null;
@@ -1153,7 +1193,7 @@ function CanvasInner({
         y: event.clientY,
       });
       const menuWidth = 198;
-      const menuHeight = 360;
+      const menuHeight = 320;
       setContextMenu({
         x: Math.max(8, Math.min(event.clientX, window.innerWidth - menuWidth - 8)),
         y: Math.max(8, Math.min(event.clientY, window.innerHeight - menuHeight - 8)),
@@ -1164,13 +1204,9 @@ function CanvasInner({
   );
 
   const createNodeFromContextMenu = useCallback(
-    (type: NodeKind | "milestone", title: string) => {
+    (type: NodeKind, title: string) => {
       if (!contextMenu) return;
-      const milestone = type === "milestone";
-      const node = {
-        ...createNode(title, contextMenu.flow, milestone ? "task" : type),
-        ...(milestone ? { milestone: { label: "里程碑" } } : {}),
-      };
+      const node = createNode(title, contextMenu.flow, type);
       onApply(
         (current) => withNode(current, node, contextMenu.flow),
         true,
@@ -1395,9 +1431,6 @@ function CanvasInner({
           </button>
           <button role="menuitem" onClick={() => createNodeFromContextMenu("end", "结束")}>
             新建结束
-          </button>
-          <button role="menuitem" onClick={() => createNodeFromContextMenu("milestone", "新里程碑")}>
-            新建里程碑
           </button>
           <button role="menuitem" onClick={() => createNodeFromContextMenu("note", "备注")}>
             新建备注

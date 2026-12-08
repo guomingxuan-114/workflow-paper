@@ -1,5 +1,15 @@
-import { ArrowUpRight, FilePlus2, FolderOpen, Import, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  FilePlus2,
+  FolderOpen,
+  Import,
+  Palette,
+  Sparkles,
+  Upload,
+} from "lucide-react";
+import { useRef } from "react";
 import { PRODUCT } from "../config/product";
+import type { UiSchemeV1 } from "../core/uiScheme";
 import type { WorkflowPalette, WorkflowTheme } from "../core/types";
 
 interface WelcomeProps {
@@ -9,6 +19,10 @@ interface WelcomeProps {
   onOpen: () => void;
   theme: WorkflowTheme;
   palette: WorkflowPalette;
+  uiSchemes: UiSchemeV1[];
+  activeUiSchemeId: string;
+  onSelectUiScheme: (id: string) => void;
+  onImportUiScheme: (file: File) => Promise<void>;
 }
 
 export function Welcome({
@@ -18,7 +32,15 @@ export function Welcome({
   onOpen,
   theme,
   palette,
+  uiSchemes,
+  activeUiSchemeId,
+  onSelectUiScheme,
+  onImportUiScheme,
 }: WelcomeProps) {
+  const uiInputRef = useRef<HTMLInputElement>(null);
+  const activeScheme =
+    uiSchemes.find((scheme) => scheme.id === activeUiSchemeId) ??
+    uiSchemes[0];
   return (
     <main className="welcome" data-theme={theme} data-palette={palette}>
       <div className="welcome-ambient welcome-ambient--one" />
@@ -28,10 +50,46 @@ export function Welcome({
           <span className="brand-mark">流</span>
           <span>{PRODUCT.name}</span>
         </div>
-        <button className="button button--quiet" onClick={onOpen}>
-          <FolderOpen size={16} />
-          打开本地文件
-        </button>
+        <div className="welcome-header-actions">
+          <label className="welcome-scheme-select">
+            <Palette size={15} />
+            <span>UI 方案</span>
+            <select
+              aria-label="界面方案"
+              value={activeUiSchemeId}
+              onChange={(event) => onSelectUiScheme(event.target.value)}
+            >
+              {uiSchemes.map((scheme) => (
+                <option key={scheme.id} value={scheme.id}>
+                  {scheme.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            className="button button--quiet"
+            onClick={() => uiInputRef.current?.click()}
+          >
+            <Upload size={16} />
+            导入 UI
+          </button>
+          <input
+            ref={uiInputRef}
+            data-testid="ui-scheme-input"
+            hidden
+            type="file"
+            accept=".json,application/json"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void onImportUiScheme(file);
+              event.target.value = "";
+            }}
+          />
+          <button className="button button--quiet" onClick={onOpen}>
+            <FolderOpen size={16} />
+            打开本地文件
+          </button>
+        </div>
       </header>
       <section className="welcome-hero">
         <div className="eyebrow">LOCAL-FIRST WORKFLOW NOTES</div>
@@ -78,6 +136,7 @@ export function Welcome({
         </button>
       </section>
       <footer className="welcome-footer">
+        <span>{activeScheme?.inspiration || activeScheme?.name}</span>
         <span>离线优先</span>
         <span>键鼠双通道编辑</span>
         <span>语义与布局分离</span>

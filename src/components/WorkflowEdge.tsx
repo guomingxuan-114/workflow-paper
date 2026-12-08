@@ -45,7 +45,7 @@ export function WorkflowEdgeView({
         d={path}
         fill="none"
         stroke="transparent"
-        strokeWidth={18}
+        strokeWidth={24}
         className="workflow-edge-hitarea"
         data-edge-source={source}
         data-edge-target={target}
